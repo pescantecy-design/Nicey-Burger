@@ -1,0 +1,18 @@
+{
+  "name": "nicey-burger-pos-apk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NICEY BURGER POS packed as an Android app with Capacitor",
+  "scripts": {
+    "sync": "cap sync android",
+    "open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2"
+  }
+}
