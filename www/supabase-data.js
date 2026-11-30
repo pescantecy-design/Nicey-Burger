@@ -120,8 +120,16 @@
   D.listPaymentMethods = async () => (await ok(client().from('payment_methods').select('*')
     .order('sort_order').order('name'))).map(D.fromPaymentMethod);
 
-  D.listUsers = async () => (await ok(client().from('profiles')
-    .select('id, full_name, username, status, cashier_code, user_roles(role)').order('full_name'))).map(D.fromUser);
+  // Two plain queries, merged here. profiles and user_roles have no direct foreign key between them
+  // (both point at auth.users), so an embedded join would be rejected by the database.
+  D.listUsers = async () => {
+    const profiles = await ok(client().from('profiles')
+      .select('id, full_name, username, status, cashier_code').order('full_name'));
+    const roles = await ok(client().from('user_roles').select('user_id, role'));
+    const roleOf = {};
+    roles.forEach((r) => { roleOf[r.user_id] = r.role; });
+    return profiles.map((p) => D.fromUser(Object.assign({}, p, { user_roles: { role: roleOf[p.id] } })));
+  };
 
   D.getShopRaw = async () => {
     const r = await ok(client().from('business_settings').select('value').eq('key', 'shop').maybeSingle());
